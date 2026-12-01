@@ -19,6 +19,22 @@ def main():
         raise ValueError("entry line must be at most 160 characters")
     if "\n" in line or "\r" in line:
         raise ValueError("entry line must be a single line")
+    # Printable-character validation: reject control characters
+    # (only the final newline in a file is allowed, and ENTRY has none).
+    for ch in line:
+        if not ch.isprintable():
+            raise ValueError("entry line must contain only printable characters")
+
+    # line.txt consistency: the copy stored in the repo must match
+    # ENTRY exactly (allowing one trailing newline in the file).
+    here = os.path.dirname(os.path.abspath(__file__))
+    line_path = os.path.join(here, "line.txt")
+    with open(line_path, "r", encoding="utf-8", newline="") as f:
+        stored = f.read()
+    if stored.endswith("\n"):
+        stored = stored[:-1]
+    if stored != ENTRY:
+        raise ValueError("line.txt does not match ENTRY")
 
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
